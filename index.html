@@ -189,6 +189,18 @@ body.homein .out{animation:rise .8s 1.1s cubic-bezier(.16,1,.3,1) both}
 body.verifying .intro,body.verifying .top,body.verifying .logos.strip{opacity:.14;transition:opacity .6s}
 body.verifying .intro.leave,body.verifying .logos.strip.leave{opacity:0}
 @media(prefers-reduced-motion:reduce){.okI *,.badI *,.badI{animation:none!important;stroke-dashoffset:0!important}}
+
+/* slower, visible travel; no page-refresh feel */
+.login.ok{transition:transform 1.25s cubic-bezier(.65,0,.35,1) .3s,box-shadow .7s .3s,border-color .6s .3s,opacity .55s,filter .55s}
+.login.ok.leave{transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .6s,filter .6s}
+.login.ok .stat{transition:opacity .45s 1.45s}
+.login.ok .okI circle{animation-delay:1.55s}
+.login.ok .okI path{animation-delay:2s}
+body.pushing .bgtiles{transform:none}
+body.homein .bgtiles{animation:none}
+@keyframes fadeOnly{from{opacity:0}to{opacity:1}}
+body.homein .intro>*,body.homein .intro>.eyebrow,body.homein .intro>h1,body.homein .intro>.lead{animation:fadeOnly .9s .15s ease both}
+.login.ok{transform:none}
 </style>
 </head>
 <body>
@@ -10392,18 +10404,19 @@ async function enter(user){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){show(user);return}
   const lg=$('login'),lo=document.querySelector('.logos.strip'),it=document.querySelector('.intro');
   const r=lg.getBoundingClientRect();
-  lg.style.setProperty('--dx',(innerWidth/2-(r.left+r.width/2))+'px');
-  lg.style.setProperty('--dy',(innerHeight/2-(r.top+r.height/2))+'px');
-  lg.style.setProperty('--sc',Math.min(1.35,(innerWidth-32)/r.width));
   $('stxt').textContent='Verified'; $('ssub').textContent='';
+  const dx=innerWidth/2-(r.left+r.width/2), dy=innerHeight/2-(r.top+r.height/2), sc=Math.min(1.35,(innerWidth-32)/r.width);
+  const T=`translate(${dx}px,${dy}px) scale(${sc})`;
   document.body.classList.add('verifying'); lg.classList.add('ok');
-  await sleep(2100);
+  const travel=lg.animate([{transform:'none'},{transform:T}],{duration:1250,delay:300,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'});
+  await travel.finished; await sleep(1800);
   document.body.classList.add('pushing');
-  lg.classList.add('leave'); lo&&lo.classList.add('leave'); it&&it.classList.add('leave');
-  await sleep(600);
+  const out=lg.animate([{transform:T,opacity:1,filter:'blur(0px)'},{transform:`translate(${dx}px,${dy-36}px) scale(${sc*.93})`,opacity:0,filter:'blur(14px)'}],{duration:650,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'});
+  lo&&lo.classList.add('leave'); it&&it.classList.add('leave');
+  await out.finished;
   document.body.classList.remove('pushing','verifying');
   show(user);
-  lg.classList.remove('ok','leave'); lg.style.removeProperty('--dx'); lg.style.removeProperty('--dy'); lg.style.removeProperty('--sc');
+  lg.getAnimations().forEach(x=>x.cancel()); lg.classList.remove('ok','leave');
   lo&&lo.classList.remove('leave'); it&&it.classList.remove('leave'); $('stxt').textContent='';
   document.body.classList.add('homein'); setTimeout(()=>document.body.classList.remove('homein'),2600);
 }
