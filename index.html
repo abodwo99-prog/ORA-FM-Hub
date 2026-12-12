@@ -143,6 +143,28 @@ body:has(#home:not([hidden])) .crumbs{margin-bottom:22px}
 @media(max-width:900px){.stage{padding:104px 22px 40px}.intro h1{font-size:clamp(36px,10vw,56px)}}
 html,body{overflow-x:hidden}@media(max-width:900px){.logos.strip img{max-width:100%}.logos.strip{padding-left:0;padding-right:0}}
 @media(min-width:901px){.login{margin:0 clamp(40px,8vw,170px) 0 auto}}
+
+/* sign-in -> home transition */
+.login{transition:box-shadow .35s,opacity .55s cubic-bezier(.4,0,.2,1),transform .55s cubic-bezier(.4,0,.2,1),filter .55s}
+.login.ok{pointer-events:none;border-color:rgba(245,138,75,.75);box-shadow:0 0 0 1px rgba(245,138,75,.55),0 0 70px rgba(245,138,75,.32),0 20px 50px -20px rgba(0,0,0,.6)}
+.login.ok .msg{color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+.login.leave{animation:none!important;opacity:0;transform:translateY(-34px) scale(.93);filter:blur(14px)}
+.logos.strip{transition:opacity .5s,transform .5s}
+.logos.strip.leave{opacity:0;transform:translateY(26px)}
+.intro.leave{opacity:0;transform:translateX(-28px);transition:opacity .5s,transform .5s}
+.bgtiles{transition:transform 1.1s cubic-bezier(.16,1,.3,1)}
+body.pushing .bgtiles{transform:scale(1.07)}
+@keyframes tilesBack{from{transform:scale(1.07)}to{transform:none}}
+body.homein .bgtiles{animation:tilesBack 1.6s cubic-bezier(.16,1,.3,1) both}
+@keyframes lineGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+body.homein .intro>*{animation:rise .8s cubic-bezier(.16,1,.3,1) both}
+body.homein .intro>.eyebrow{animation-delay:.08s}body.homein .intro>h1{animation-delay:.16s}body.homein .intro>.lead{animation-delay:.24s}
+body.homein .welcome{animation:rise .8s .3s cubic-bezier(.16,1,.3,1) both}
+body.homein .who h2,body.homein .who .sub{animation:rise .8s .4s cubic-bezier(.16,1,.3,1) both}
+body.homein .card{animation:cardIn 1s cubic-bezier(.16,1,.3,1) both}
+body.homein .card:nth-child(1){animation-delay:.5s}body.homein .card:nth-child(2){animation-delay:.64s}body.homein .card:nth-child(3){animation-delay:.78s}body.homein .card:nth-child(4){animation-delay:.92s}
+body.homein .out{animation:rise .8s 1.1s cubic-bezier(.16,1,.3,1) both}
+@media(prefers-reduced-motion:reduce){.login,.logos.strip,.intro.leave,.bgtiles{transition:none}body.homein *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -10329,6 +10351,20 @@ async function readQR(file){
     return null;
   }finally{URL.revokeObjectURL(url)}
 }
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function enter(user){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){show(user);return}
+  const lg=$('login'),lo=document.querySelector('.logos.strip'),it=document.querySelector('.intro');
+  $('msg').textContent='Verified';
+  lg.classList.add('ok'); await sleep(450);
+  document.body.classList.add('pushing');
+  lg.classList.add('leave'); lo&&lo.classList.add('leave'); it&&it.classList.add('leave');
+  await sleep(600);
+  document.body.classList.remove('pushing');
+  show(user);
+  lg.classList.remove('ok','leave'); lo&&lo.classList.remove('leave'); it&&it.classList.remove('leave'); $('msg').textContent='';
+  document.body.classList.add('homein'); setTimeout(()=>document.body.classList.remove('homein'),2600);
+}
 $('file').addEventListener('change',async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f)return;
   $('msg').textContent='';
@@ -10338,7 +10374,7 @@ $('file').addEventListener('change',async e=>{
     const user=await unlock(code);
     if(!user){$('msg').textContent='This code is not authorized to sign in.';return}
     try{localStorage.setItem(KEY,JSON.stringify({code,until:Date.now()+KEEP}))}catch(_){}
-    show(user);
+    await enter(user);
   }catch(_){$('msg').textContent='Something went wrong reading the image. Please try again.'}
 });
 function logout(){try{localStorage.removeItem(KEY)}catch(_){} $('home').hidden=true; $('login').hidden=false; $('grid').replaceChildren(); $('name').textContent=''; $('title').textContent=''}
