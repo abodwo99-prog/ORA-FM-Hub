@@ -10370,8 +10370,9 @@ function show(user){
     else{const w=el('div');w.append(el('span','word',p.word),el('span','place',p.place));mark.append(w)}
     const links=el('div','links');
     for(const [key,label,url] of allowed){
-      const a=el('a','',label), t=tokenOf(user,key);
-      const[u,h]=url.split('#');a.href=t?u+'?qr='+t+(h?'#'+h:''):url; a.rel='noopener'; links.append(a)
+      const a=el('a','',label);
+      const ts=p.links.filter(l=>l[1]===label&&user.access.some(x=>keyOf(x)===l[0])).map(l=>tokenOf(user,l[0])).filter(Boolean);
+      const[u,h]=url.split('#');a.href=ts.length?u+'?qr='+ts[0]+(ts[1]?'&qz='+ts[1]:'')+(h?'#'+h:''):url; a.rel='noopener'; links.append(a)
     }
     card.append(mark,links); return [card];
   }));
