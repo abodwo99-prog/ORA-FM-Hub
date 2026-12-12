@@ -159,11 +159,11 @@ body.homein .bgtiles{animation:tilesBack 1.6s cubic-bezier(.16,1,.3,1) both}
 @keyframes lineGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 body.homein .intro>*{animation:rise .8s cubic-bezier(.16,1,.3,1) both}
 body.homein .intro>.eyebrow{animation-delay:.08s}body.homein .intro>h1{animation-delay:.16s}body.homein .intro>.lead{animation-delay:.24s}
-body.homein .welcome{animation:rise .8s .3s cubic-bezier(.16,1,.3,1) both}
-body.homein .who h2,body.homein .who .sub{animation:rise .8s .4s cubic-bezier(.16,1,.3,1) both}
-body.homein .card{animation:cardIn 1s cubic-bezier(.16,1,.3,1) both}
-body.homein .card:nth-child(1){animation-delay:.5s}body.homein .card:nth-child(2){animation-delay:.64s}body.homein .card:nth-child(3){animation-delay:.78s}body.homein .card:nth-child(4){animation-delay:.92s}
-body.homein .out{animation:rise .8s 1.1s cubic-bezier(.16,1,.3,1) both}
+body.homein .welcome{animation:rise .6s .04s cubic-bezier(.16,1,.3,1) both}
+body.homein .who h2,body.homein .who .sub{animation:rise .6s .08s cubic-bezier(.16,1,.3,1) both}
+body.homein .card{animation:cardIn .6s cubic-bezier(.16,1,.3,1) both}
+body.homein .card:nth-child(1){animation-delay:.04s}body.homein .card:nth-child(2){animation-delay:.1s}body.homein .card:nth-child(3){animation-delay:.16s}body.homein .card:nth-child(4){animation-delay:.22s}
+body.homein .out{animation:rise .6s .4s cubic-bezier(.16,1,.3,1) both}
 @media(prefers-reduced-motion:reduce){.login,.logos.strip,.intro.leave,.bgtiles{transition:none}body.homein *{animation:none!important}}
 
 /* verified / unauthorized states */
@@ -191,15 +191,15 @@ body.verifying .intro.leave,body.verifying .logos.strip.leave{opacity:0}
 @media(prefers-reduced-motion:reduce){.okI *,.badI *,.badI{animation:none!important;stroke-dashoffset:0!important}}
 
 /* slower, visible travel; no page-refresh feel */
-.login.ok{transition:transform 1.25s cubic-bezier(.65,0,.35,1) .3s,box-shadow .7s .3s,border-color .6s .3s,opacity .55s,filter .55s}
+.login.ok{transition:transform .8s cubic-bezier(.65,0,.35,1) .1s,box-shadow .5s .1s,border-color .4s .1s,opacity .55s,filter .55s}
 .login.ok.leave{transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .6s,filter .6s}
-.login.ok .stat{transition:opacity .45s 1.45s}
-.login.ok .okI circle{animation-delay:1.55s}
-.login.ok .okI path{animation-delay:2s}
+.login.ok .stat{transition:opacity .3s .8s}
+.login.ok .okI circle{animation-delay:.85s;animation-duration:.45s}
+.login.ok .okI path{animation-delay:1.15s;animation-duration:.3s}
 body.pushing .bgtiles{transform:none}
 body.homein .bgtiles{animation:none}
 @keyframes fadeOnly{from{opacity:0}to{opacity:1}}
-body.homein .intro>*,body.homein .intro>.eyebrow,body.homein .intro>h1,body.homein .intro>.lead{animation:fadeOnly .9s .15s ease both}
+body.homein .intro>*,body.homein .intro>.eyebrow,body.homein .intro>h1,body.homein .intro>.lead{animation:fadeOnly .6s .02s ease both}
 .login.ok{transform:none}
 </style>
 </head>
@@ -10408,10 +10408,10 @@ async function enter(user){
   const dx=innerWidth/2-(r.left+r.width/2), dy=innerHeight/2-(r.top+r.height/2), sc=Math.min(1.35,(innerWidth-32)/r.width);
   const T=`translate(${dx}px,${dy}px) scale(${sc})`;
   document.body.classList.add('verifying'); lg.classList.add('ok');
-  const travel=lg.animate([{transform:'none'},{transform:T}],{duration:1250,delay:300,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'});
-  await travel.finished; await sleep(1800);
+  const travel=lg.animate([{transform:'none'},{transform:T}],{duration:800,delay:100,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'});
+  await travel.finished; await sleep(700);
   document.body.classList.add('pushing');
-  const out=lg.animate([{transform:T,opacity:1,filter:'blur(0px)'},{transform:`translate(${dx}px,${dy-36}px) scale(${sc*.93})`,opacity:0,filter:'blur(14px)'}],{duration:650,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'});
+  const out=lg.animate([{transform:T,opacity:1,filter:'blur(0px)'},{transform:`translate(${dx}px,${dy-36}px) scale(${sc*.93})`,opacity:0,filter:'blur(14px)'}],{duration:400,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'});
   lo&&lo.classList.add('leave'); it&&it.classList.add('leave');
   await out.finished;
   document.body.classList.remove('pushing','verifying');
